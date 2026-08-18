@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Ejecutivo — Encuestas UTN FRMDP 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --text-sec: #5a5a6e;
+    --text-ter: #8a8a9e; --border: #e2e4e9;
+    --green: #2E7D32; --green-light: #8BC34A; --blue: #1565C0;
+    --red: #E53935; --yellow: #FFC107; --purple: #7B1FA2; --teal: #009688;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg); color: var(--text); padding: 24px; line-height: 1.5;
+  }
+  .container { max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.3px; }
+  .subtitle { font-size: 13px; color: var(--text-sec); margin-bottom: 20px; }
+  .kpi-row { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+  .kpi-card {
+    flex: 1; min-width: 130px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .kpi-value { font-size: 28px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .kpi-label { font-size: 11px; color: var(--text-sec); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi-n { font-size: 10px; color: var(--text-ter); margin-top: 2px; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .tab-btn {
+    padding: 10px 18px; border: none; background: transparent; color: var(--text-sec);
+    font-size: 13px; font-weight: 500; cursor: pointer; border-bottom: 2px solid transparent;
+    margin-bottom: -1px; transition: all 0.15s; font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--text); font-weight: 600; }
+  .tab-content { min-height: 400px; }
+  .section-title {
+    font-size: 13px; font-weight: 600; color: var(--text); margin: 18px 0 10px 0;
+    padding-bottom: 6px; border-bottom: 1px solid var(--border);
+  }
+  .bar-row { display: flex; align-items: center; margin-bottom: 8px; font-size: 12px; }
+  .bar-label {
+    width: 260px; text-align: right; padding-right: 10px; color: var(--text-sec);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0;
+  }
+  .bar-track { flex: 1; height: 24px; background: #eef0f3; border-radius: 5px; position: relative; overflow: hidden; }
+  .bar-fill {
+    height: 100%; border-radius: 5px; display: flex; align-items: center;
+    justify-content: flex-end; padding-right: 8px; font-size: 11px; font-weight: 700;
+    color: white; font-variant-numeric: tabular-nums; transition: width 0.7s ease;
+  }
+  .bar-fill.pos { background: var(--green); }
+  .bar-fill.med { background: var(--yellow); color: var(--text); }
+  .bar-fill.neg { background: var(--red); }
+  .bar-fill.doc { background: var(--blue); }
+  .heatmap-grid {
+    display: grid; grid-template-columns: 200px repeat(3, 1fr); gap: 1px;
+    background: var(--border); border-radius: 10px; overflow: hidden; font-size: 12px;
+  }
+  .heatmap-cell { padding: 10px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .heatmap-cell.header { background: #f0f1f4; color: var(--text-sec); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .heatmap-cell.label { background: var(--card); color: var(--text-sec); text-align: left; font-weight: 500; font-size: 11px; }
+  .alert-item {
+    display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px;
+    border-radius: 8px; margin-bottom: 8px; border: 1px solid var(--border); background: var(--card);
+  }
+  .alert-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+  .alert-dot.crit { background: var(--red); }
+  .alert-dot.warn { background: var(--yellow); }
+  .alert-dot.info { background: var(--blue); }
+  .alert-mat { font-size: 11px; color: var(--text-ter); font-weight: 600; margin-bottom: 2px; }
+  .alert-text { font-size: 12px; color: var(--text); line-height: 1.5; }
+  .detail-select { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; background: var(--card); color: var(--text); margin-bottom: 16px; cursor: pointer; font-family: inherit; }
+  .detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .detail-metric { border: 1px solid var(--border); border-radius: 10px; padding: 16px; text-align: center; background: var(--card); }
+  .detail-metric .val { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .detail-metric .lbl { font-size: 11px; color: var(--text-sec); margin-top: 4px; }
+  .legend { display: flex; gap: 18px; font-size: 11px; color: var(--text-sec); margin-bottom: 12px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-box { width: 12px; height: 12px; border-radius: 3px; }
+  .export-bar { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 16px; }
+  .export-btn { padding: 8px 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text-sec); font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+  .export-btn:hover { background: var(--text); color: white; border-color: var(--text); }
+  @media print { body { background: white; padding: 0; } .export-bar, .tabs { display: none; } .tab-content { display: block !important; } .tab-content > div { display: block !important; page-break-inside: avoid; } }
+  @media (max-width: 640px) { .bar-label { width: 150px; font-size: 10px; } .heatmap-grid { grid-template-columns: 120px repeat(3, 1fr); } .detail-grid { grid-template-columns: repeat(2, 1fr); } .kpi-row { flex-direction: column; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Informe Ejecutivo — Encuestas de Percepción</h1>
+  <div class="subtitle">UTN FRMDP | Primer Año 2026 | 360 respuestas | 13 asignaturas</div>
+
+  <div class="export-bar">
+    <button class="export-btn" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+    <button class="export-btn" onclick="exportJSON()">📥 Exportar datos JSON</button>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="kpi-value" style="color:var(--green)">86.9%</div><div class="kpi-label">Docente Favorable</div><div class="kpi-n">Promedio ponderado</div></div>
+    <div class="kpi-card"><div class="kpi-value" style="color:var(--blue)">89.0%</div><div class="kpi-label">Aula Favorable</div><div class="kpi-n">Promedio ponderado</div></div>
+    <div class="kpi-card"><div class="kpi-value" style="color:var(--purple)">77.0%</div><div class="kpi-label">Material Favorable</div><div class="kpi-n">Promedio ponderado</div></div>
+    <div class="kpi-card"><div class="kpi-value" style="color:var(--yellow)">46.2%</div><div class="kpi-label">Ritmo Adecuado</div><div class="kpi-n">6/13 materias &lt;50%</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('ranking', this)">Ranking Docente</button>
+    <button class="tab-btn" onclick="showTab('comparativa', this)">Comparativa</button>
+    <button class="tab-btn" onclick="showTab('alertas', this)">Alertas</button>
+    <button class="tab-btn" onclick="showTab('detalle', this)">Detalle por Materia</button>
+  </div>
+
+  <div id="tab-content" class="tab-content"></div>
+</div>
+
+<script>
+const data = [
+  {id:1, mat:"Álgebra y Geometría", car:"Naval", com:"C1 Mañana", n:32, docente:93.6, aula:71.0, material:90.3, ritmo:43.8, trato:96.9, dudas:56.2, eval:56.2, alertas:["Ritmo un poco rápido (50%)"]},
+  {id:2, mat:"Análisis Matemático I", car:"Pesquera", com:"Única", n:23, docente:91.3, aula:69.5, material:75.0, ritmo:0.0, trato:87.0, dudas:0, eval:73.9, alertas:["Aulas con incomodidades (30%)","Ritmo rápido (52%)"]},
+  {id:3, mat:"Ingeniería y Sociedad", car:"Mixta", com:"Única, Pesquera", n:29, docente:82.7, aula:85.7, material:79.3, ritmo:62.1, trato:86.2, dudas:58.6, eval:55.2, alertas:["Horarios nocturnos dificultan a quienes trabajan","Equipamiento audiovisual con problemas"]},
+  {id:4, mat:"Física I", car:"Pesquera", com:"Única, Pesquera", n:14, docente:57.1, aula:77.0, material:64.3, ritmo:0.0, trato:75.0, dudas:42.9, eval:78.6, alertas:["85.7% pensó en dejar la carrera (máximo)","42.9% valoración desfavorable del cuerpo docente","Claridad ayudantes: 57% 'a veces difícil'"]},
+  {id:5, mat:"Sist. de Representación", car:"Naval", com:"C1", n:23, docente:95.6, aula:78.3, material:86.4, ritmo:82.6, trato:100.0, dudas:73.9, eval:82.6, alertas:[]},
+  {id:6, mat:"Química General", car:"Naval", com:"C3 Docente A", n:21, docente:52.4, aula:90.5, material:80.0, ritmo:47.6, trato:71.4, dudas:61.9, eval:57.9, alertas:["28.6% neutral con el cuerpo docente","52.4% equipamiento con problemas ocasionales","Pizarrones de vidrio: dificultad de visibilidad"]},
+  {id:7, mat:"Química General", car:"Naval", com:"C1 Docente A", n:18, docente:94.4, aula:66.7, material:66.6, ritmo:66.7, trato:77.8, dudas:72.2, eval:62.5, alertas:["33.3% dificultades ocasionales con material","Campus virtual complejo"]},
+  {id:8, mat:"Química General", car:"Naval", com:"C3 Docente B", n:41, docente:78.1, aula:78.0, material:80.0, ritmo:0.0, trato:70.7, dudas:39.0, eval:65.9, alertas:["80.5% percibe ritmo rápido/demasiado rápido (máximo)","31.7% neutral con el cuerpo docente","Infraestructura: tomacorrientes, mobiliario"]},
+  {id:9, mat:"Intro. Ing. Naval", car:"Naval", com:"C3 Mañana", n:30, docente:96.5, aula:96.5, material:85.7, ritmo:53.3, trato:93.4, dudas:93.3, eval:81.5, alertas:["93.3% resuelven dudas claramente (máximo)"]},
+  {id:10, mat:"Fund. de Informática", car:"Naval", com:"C1", n:27, docente:69.3, aula:81.5, material:50.0, ritmo:0.0, trato:33.3, dudas:0, eval:0, alertas:["PEOR desempeño docente del relevamiento","18.5% en desagrado con el cuerpo docente","40.7% ayudantes frecuentemente difíciles","27.3% evaluaciones no acordes","26.9% dificultades frecuentes con material","Falta de hilo conductor en contenidos"]},
+  {id:11, mat:"Física I", car:"Naval", com:"C3 Mañana", n:41, docente:95.1, aula:65.0, material:80.0, ritmo:41.5, trato:95.1, dudas:80.5, eval:60.5, alertas:[]},
+  {id:12, mat:"Álgebra y Geometría", car:"Naval", com:"C3 Tarde", n:23, docente:95.4, aula:100.0, material:61.9, ritmo:36.4, trato:91.3, dudas:59.1, eval:63.6, alertas:["54.5% aulas podrían mejorar","33.3% dificultades ocasionales con material"]},
+  {id:13, mat:"Sist. de Representación", car:"Naval", com:"C3", n:38, docente:89.5, aula:74.3, material:86.1, ritmo:63.2, trato:89.5, dudas:65.8, eval:68.4, alertas:[]}
+];
+
+function barColor(v) {
+  if (v >= 85) return 'pos';
+  if (v >= 70) return 'doc';
+  if (v >= 50) return 'med';
+  return 'neg';
+}
+
+function showTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const c = document.getElementById('tab-content');
+  if (tab === 'ranking') renderRanking(c);
+  else if (tab === 'comparativa') renderComparativa(c);
+  else if (tab === 'alertas') renderAlertas(c);
+  else if (tab === 'detalle') renderDetalle(c);
+}
+
+function renderRanking(container) {
+  const sorted = [...data].sort((a,b) => a.docente - b.docente);
+  let html = '<div class="legend">';
+  html += '<div class="legend-item"><div class="legend-box" style="background:var(--green)"></div>≥85% Favorable</div>';
+  html += '<div class="legend-item"><div class="legend-box" style="background:var(--blue)"></div>70-84%</div>';
+  html += '<div class="legend-item"><div class="legend-box" style="background:var(--yellow)"></div>50-69%</div>';
+  html += '<div class="legend-item"><div class="legend-box" style="background:var(--red)"></div>&lt;50% Crítico</div>';
+  html += '</div>';
+  html += '<div class="section-title">Experiencia General con la Docencia (% Satisfactorio + Muy Satisfactorio)</div>';
+  sorted.forEach(d => {
+    const label = `${d.mat} (${d.com})`;
+    html += `<div class="bar-row"><div class="bar-label" title="${label}">${label}</div><div class="bar-track"><div class="bar-fill ${barColor(d.docente)}" style="width:${d.docente}%;opacity:0">${d.docente.toFixed(1)}%</div></div></div>`;
+  });
+  container.innerHTML = html;
+  setTimeout(() => { container.querySelectorAll('.bar-fill').forEach(el => { el.style.opacity = '1'; }); }, 50);
+}
+
+function renderComparativa(container) {
+  const sorted = [...data].sort((a,b) => a.docente - b.docente);
+  let html = '<div class="section-title">Heatmap: Las 3 Dimensiones (% Favorable)</div>';
+  html += '<div class="heatmap-grid">';
+  html += '<div class="heatmap-cell header" style="text-align:left">Asignatura</div>';
+  html += '<div class="heatmap-cell header">Docente</div>';
+  html += '<div class="heatmap-cell header">Aula</div>';
+  html += '<div class="heatmap-cell header">Material</div>';
+  sorted.forEach(d => {
+    const cells = [d.docente, d.aula, d.material];
+    html += `<div class="heatmap-cell label">${d.mat} (${d.com})</div>`;
+    cells.forEach(v => {
+      const bg = v >= 85 ? '#e8f5e9' : (v >= 70 ? '#e3f2fd' : (v >= 50 ? '#fff8e1' : '#ffebee'));
+      const tc = v >= 85 ? '#1b5e20' : (v >= 70 ? '#0d47a1' : (v >= 50 ? '#f57f17' : '#b71c1c'));
+      html += `<div class="heatmap-cell" style="background:${bg};color:${tc}">${v.toFixed(0)}%</div>`;
+    });
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function renderAlertas(container) {
+  let allAlerts = [];
+  data.forEach(d => {
+    d.alertas.forEach(a => {
+      const isCrit = /peor|desagrado|dejar|difícil|frecuentes|no acordes/i.test(a);
+      const isWarn = /problemas|rápido|neutral|ocasionales/i.test(a) && !isCrit;
+      allAlerts.push({mat: `${d.mat} (${d.com})`, text: a, level: isCrit ? 'crit' : (isWarn ? 'warn' : 'info')});
+    });
+  });
+  allAlerts.sort((a,b) => (a.level==='crit'?0:a.level==='warn'?1:2) - (b.level==='crit'?0:b.level==='warn'?1:2));
+  let html = '<div class="section-title">Alertas Ejecutivas (ordenadas por criticidad)</div>';
+  allAlerts.forEach(al => {
+    html += `<div class="alert-item"><div class="alert-dot ${al.level}"></div><div><div class="alert-mat">${al.mat}</div><div class="alert-text">${al.text}</div></div></div>`;
+  });
+  container.innerHTML = html;
+}
+
+function renderDetalle(container) {
+  let html = '<select class="detail-select" onchange="renderDetailContent(this.value)">';
+  html += '<option value="">Seleccionar asignatura...</option>';
+  data.forEach(d => { html += `<option value="${d.id}">${d.mat} (${d.com}, n=${d.n})</option>`; });
+  html += '</select><div id="detail-content"></div>';
+  container.innerHTML = html;
+}
+
+function renderDetailContent(id) {
+  const el = document.getElementById('detail-content');
+  if (!id) { el.innerHTML = ''; return; }
+  const d = data.find(x => x.id == id);
+  let html = '<div class="detail-grid">';
+  const metrics = [
+    {v:d.docente, l:'Docente Favorable', c:'var(--green)'},
+    {v:d.aula, l:'Aula Favorable', c:'var(--blue)'},
+    {v:d.material, l:'Material Favorable', c:'var(--purple)'},
+    {v:d.ritmo, l:'Ritmo Adecuado', c:'var(--yellow)'},
+    {v:d.trato, l:'Trato Favorable', c:'var(--green)'},
+    {v:d.dudas||0, l:'Dudas Resueltas', c:'var(--blue)'},
+  ];
+  metrics.forEach(m => {
+    html += `<div class="detail-metric"><div class="val" style="color:${m.c}">${m.v.toFixed(1)}%</div><div class="lbl">${m.l}</div></div>`;
+  });
+  html += '</div>';
+  if (d.alertas.length > 0) {
+    html += '<div class="section-title">Observaciones</div>';
+    d.alertas.forEach(a => { html += `<div class="alert-item"><div class="alert-dot warn"></div><div class="alert-text">${a}</div></div>`; });
+  } else {
+    html += '<div class="section-title" style="color:var(--green)">✓ Sin alertas destacadas</div>';
+  }
+  el.innerHTML = html;
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'encuestas_utn_frmdp_2026.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+showTab('ranking', document.querySelector('.tab-btn'));
+</script>
+</body>
+</html>
